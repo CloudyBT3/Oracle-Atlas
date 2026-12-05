@@ -21,7 +21,8 @@ def evaluate(y,n):
     a,b=100-n[0],100-y[0]
     return dict(yes_bid=y[0],no_bid=n[0],yes_ask=a,no_ask=b,yes_bid_size=y[1],no_bid_size=n[1],spread=a-y[0],pair_cost=a+b,pair_net=100-a-b-fee(a)-fee(b))
 FIELDS=['timestamp','ticker','title','yes_bid','no_bid','yes_ask','no_ask','yes_bid_size','no_bid_size','spread','pair_cost','pair_net','status']
-def scan(limit=30):
+    data=get('/markets',status='open',limit=100,mve_filter='exclude'); rows=[]; errors=[]
+    data['markets'].sort(key=lambda m: float(m.get('volume_24h_fp') or 0),reverse=True)
     data=get('/markets',status='open',limit=min(limit,100)); rows=[]; errors=[]
     for m in data.get('markets',[])[:limit]:
         try:
