@@ -1,0 +1,45 @@
+
+name: Oracle Atlas Research
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atlas-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Collect market observations
+        run: python atlas.py --limit 50
+
+      - name: Preserve research journal
+        run: |
+          git config user.name "Oracle Atlas"
+          git config user.email "atlas@users.noreply.github.com"
+
+          if [ -f atlas_journal.csv ]; then
+            git add atlas_journal.csv
+            if ! git diff --cached --quiet; then
+              git commit -m "Atlas research update"
+              git pull --rebase origin main
+              git push origin main
+            fi
+          fi
