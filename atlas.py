@@ -26,6 +26,8 @@ def scan(limit=30):
     for m in data.get('markets',[])[:limit]:
         try:
             t=m['ticker']; result=evaluate(*book(get('/markets/'+urllib.parse.quote(t,safe='')+'/orderbook',depth=5)))
+                        if result is None:
+                errors.append(f"{t}: No usable two-sided order book")
             if result is not None:
                 rows.append(dict(timestamp=datetime.now(timezone.utc).isoformat(),ticker=t,title=m.get('title',''),**result,status='CHECK CROSSED BOOK' if result['spread']<0 else 'OBSERVED ONLY'))
         except Exception as e: errors.append(str(m.get('ticker'))+': '+str(e))
